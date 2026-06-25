@@ -1,0 +1,99 @@
+name: custom:appworx
+version: 0.0.3
+minDynatraceVersion: "1.295"
+author:
+  name: Rick St John
+
+# Python runtime extension. One monitoring configuration = one AppWorx instance.
+python:
+  runtime:
+    module: appworx_extension
+    version:
+      min: "3.10"
+  activation:
+    remote:
+      path: activationSchema.json
+
+# Dimensions attached to every metric/event from a config:
+#   `appworx.instance` — human-readable display name set per-config
+#   `appworx.host`     — AppWorx server hostname (derived from base_url)
+
+metrics:
+  # ---- Inventory counts ----
+  - key: appworx.jobs.count
+    metadata:
+      displayName: AppWorx jobs
+      description: Total number of jobs defined in AppWorx, split by active state.
+      unit: Count
+
+  - key: appworx.process_flows.count
+    metadata:
+      displayName: AppWorx process flows
+      description: Total number of process flows defined in AppWorx, split by active state.
+      unit: Count
+
+  # ---- Task volumes (per poll window) ----
+  - key: appworx.tasks.history.completed
+    metadata:
+      displayName: AppWorx tasks completed (window)
+      description: Count of finished tasks returned by the history endpoint this poll.
+      unit: Count
+
+  - key: appworx.tasks.history.failed
+    metadata:
+      displayName: AppWorx tasks failed (window)
+      description: Count of inactive/failed tasks returned by the history endpoint this poll.
+      unit: Count
+
+  - key: appworx.tasks.backlog.count
+    metadata:
+      displayName: AppWorx tasks in backlog
+      description: Number of tasks currently in the AppWorx backlog.
+      unit: Count
+
+  # ---- Agent gauges ----
+  - key: appworx.agent.cpu_load
+    metadata:
+      displayName: AppWorx agent CPU load
+      unit: Percent
+
+  - key: appworx.agent.backlog_count
+    metadata:
+      displayName: AppWorx agent backlog count
+      unit: Count
+
+  - key: appworx.agent.running_count
+    metadata:
+      displayName: AppWorx agent running tasks
+      unit: Count
+
+  - key: appworx.agent.scheduled_count
+    metadata:
+      displayName: AppWorx agent scheduled process flows
+      unit: Count
+
+  - key: appworx.agent.aborted_count
+    metadata:
+      displayName: AppWorx agent aborted tasks
+      unit: Count
+
+  - key: appworx.agent.waiting_count
+    metadata:
+      displayName: AppWorx agent waiting tasks
+      unit: Count
+
+  - key: appworx.agent.on_hold_count
+    metadata:
+      displayName: AppWorx agent on-hold tasks
+      unit: Count
+
+  # ---- Reachability ----
+  - key: appworx.endpoint.up
+    metadata:
+      displayName: AppWorx endpoint reachable
+      description: 1 if the endpoint returned 2xx during this poll, 0 otherwise.
+      unit: Count
+
+# Dashboard is shipped separately (deployed to the Document Store) — the
+# extension.yaml `dashboards:` field expects the legacy classic-dashboard
+# schema, which the file under extension/dashboards/ does not use.

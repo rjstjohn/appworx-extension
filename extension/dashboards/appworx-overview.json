@@ -1,0 +1,170 @@
+{
+  "name": "AppWorx — Overview",
+  "type": "dashboard",
+  "content": {
+    "version": 21,
+    "variables": [
+      {
+        "version": 2,
+        "key": "instance",
+        "type": "query",
+        "visible": true,
+        "editable": true,
+        "input": "timeseries v=avg(appworx.endpoint.up), by:{`appworx.instance`}\n| fields `appworx.instance`\n| dedup `appworx.instance`\n| sort `appworx.instance` asc",
+        "multiple": true,
+        "defaultValue": "3420b2ac-f1cf-4b24-b62d-61ba1ba8ed05*"
+      }
+    ],
+    "tiles": {
+      "0": {
+        "type": "markdown",
+        "content": "# AppWorx — Overview\nReachability, task throughput, backlog, and master-agent health across configured AppWorx instances. Use the **instance** filter above to scope all tiles."
+      },
+      "1": {
+        "type": "data",
+        "title": "Endpoint up/down per instance",
+        "query": "timeseries up=avg(appworx.endpoint.up), by:{`appworx.instance`}, filter:in(`appworx.instance`, array($instance))\n| fieldsAdd status = arrayLast(up)\n| fields `appworx.instance`, status\n| sort `appworx.instance` asc",
+        "visualization": "honeycomb",
+        "visualizationSettings": {
+          "thresholds": [
+            {
+              "id": 0,
+              "field": "status",
+              "isEnabled": true,
+              "rules": [
+                { "value": 0, "color": { "Default": "var(--dt-colors-charts-status-critical-default, #c41425)" } },
+                { "value": 0.999, "color": { "Default": "var(--dt-colors-charts-status-warning-default, #ef651f)" } },
+                { "value": 1, "color": { "Default": "var(--dt-colors-charts-status-success-default, #006633)" } }
+              ]
+            }
+          ],
+          "honeycomb": {
+            "displayedFields": ["appworx.instance"],
+            "dataMappings": { "value": "status" }
+          }
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "2": {
+        "type": "data",
+        "title": "Backlog total (filtered)",
+        "query": "timeseries b=sum(appworx.tasks.backlog.count), by:{`appworx.instance`}, filter:in(`appworx.instance`, array($instance))\n| fieldsAdd backlog = arrayLast(b)\n| summarize backlog = sum(backlog)",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "singleValue": {
+            "showLabel": true,
+            "label": "Tasks queued",
+            "alignment": "center"
+          },
+          "thresholds": [
+            {
+              "id": 0,
+              "field": "backlog",
+              "isEnabled": true,
+              "rules": [
+                { "value": 0, "color": { "Default": "var(--dt-colors-charts-status-success-default, #006633)" } },
+                { "value": 50, "color": { "Default": "var(--dt-colors-charts-status-warning-default, #ef651f)" } },
+                { "value": 200, "color": { "Default": "var(--dt-colors-charts-status-critical-default, #c41425)" } }
+              ]
+            }
+          ]
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "3": {
+        "type": "data",
+        "title": "Tasks completed vs failed",
+        "query": "timeseries { completed = sum(appworx.tasks.history.completed), failed = sum(appworx.tasks.history.failed) }, by:{`appworx.instance`}, filter:in(`appworx.instance`, array($instance))",
+        "visualization": "lineChart",
+        "visualizationSettings": {
+          "lineChart": {
+            "lineType": "line",
+            "showSymbols": false,
+            "curve": "linear"
+          },
+          "legend": { "position": "bottom" }
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "4": {
+        "type": "data",
+        "title": "Backlog over time",
+        "query": "timeseries backlog = sum(appworx.tasks.backlog.count), by:{`appworx.instance`}, filter:in(`appworx.instance`, array($instance))",
+        "visualization": "areaChart",
+        "visualizationSettings": {
+          "areaChart": { "stacked": false },
+          "legend": { "position": "bottom" }
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "5": {
+        "type": "data",
+        "title": "Top applications by failed tasks",
+        "query": "fetch bizevents\n| filter event.type == \"appworx.task.error\"\n| filter in(`appworx.instance`, array($instance))\n| summarize errors = count(), by:{applicationName, `appworx.instance`}\n| sort errors desc\n| limit 20",
+        "visualization": "table",
+        "visualizationSettings": {
+          "table": {
+            "rowDensity": "condensed",
+            "enableSparklines": false,
+            "hiddenColumns": []
+          }
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "6": {
+        "type": "data",
+        "title": "Agent CPU load",
+        "query": "timeseries cpu = avg(appworx.agent.cpu_load), by:{`appworx.instance`, `appworx.agent`}, filter:in(`appworx.instance`, array($instance))",
+        "visualization": "lineChart",
+        "visualizationSettings": {
+          "lineChart": {
+            "lineType": "line",
+            "showSymbols": false,
+            "curve": "linear"
+          },
+          "legend": { "position": "bottom" },
+          "unitsOverrides": [
+            { "identifier": "cpu", "unitTransform": "auto", "displayUnit": "%", "decimals": 1 }
+          ]
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "7": {
+        "type": "data",
+        "title": "Agent task counts (running / waiting / on-hold)",
+        "query": "timeseries { running = avg(appworx.agent.running_count), waiting = avg(appworx.agent.waiting_count), on_hold = avg(appworx.agent.on_hold_count) }, by:{`appworx.instance`}, filter:in(`appworx.instance`, array($instance))",
+        "visualization": "areaChart",
+        "visualizationSettings": {
+          "areaChart": { "stacked": true },
+          "legend": { "position": "bottom" }
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      },
+      "8": {
+        "type": "data",
+        "title": "Recent failed tasks",
+        "query": "fetch bizevents\n| filter event.type == \"appworx.task.error\"\n| filter in(`appworx.instance`, array($instance))\n| sort timestamp desc\n| fields timestamp, `appworx.instance`, applicationName, taskName, runId, taskStatus, dateStarted, dateFinished\n| limit 100",
+        "visualization": "table",
+        "visualizationSettings": {
+          "table": {
+            "rowDensity": "condensed",
+            "enableSparklines": false,
+            "hiddenColumns": []
+          }
+        },
+        "querySettings": { "maxResultRecords": 1000, "defaultScanLimitGbytes": 500, "maxResultMegaBytes": 1, "defaultSamplingRatio": 10, "enableSampling": false }
+      }
+    },
+    "layouts": {
+      "0": { "x": 0,  "y": 0,  "w": 24, "h": 2 },
+      "1": { "x": 0,  "y": 2,  "w": 12, "h": 6 },
+      "2": { "x": 12, "y": 2,  "w": 12, "h": 6 },
+      "3": { "x": 0,  "y": 8,  "w": 12, "h": 7 },
+      "4": { "x": 12, "y": 8,  "w": 12, "h": 7 },
+      "5": { "x": 0,  "y": 15, "w": 12, "h": 8 },
+      "6": { "x": 12, "y": 15, "w": 12, "h": 8 },
+      "7": { "x": 0,  "y": 23, "w": 24, "h": 7 },
+      "8": { "x": 0,  "y": 30, "w": 24, "h": 10 }
+    }
+  }
+}

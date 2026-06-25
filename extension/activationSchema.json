@@ -1,0 +1,133 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dynatrace-extensions/dt-cli/main/schemas/extension/v1/activation.json",
+  "types": {
+    "pythonRemote": {
+      "type": "object",
+      "displayName": "AppWorx instance",
+      "summaryPattern": "AppWorx: {displayName} ({base_url})",
+      "properties": {
+        "displayName": {
+          "displayName": "Display name",
+          "description": "Friendly identifier for this AppWorx instance (e.g. 'Stg pagination', 'Prod FT').",
+          "type": "text",
+          "default": "",
+          "constraints": [{ "type": "LENGTH", "minLength": 1, "maxLength": 100 }]
+        },
+        "base_url": {
+          "displayName": "Base URL",
+          "description": "Root URL of the AppWorx server (scheme + host + port), e.g. https://appworx.example.com:5050",
+          "type": "text",
+          "default": "",
+          "constraints": [
+            { "type": "LENGTH", "minLength": 1 },
+            { "type": "PATTERN", "pattern": "^https?://.+$" }
+          ]
+        },
+        "username": {
+          "displayName": "Username",
+          "type": "text",
+          "default": "",
+          "constraints": [{ "type": "LENGTH", "minLength": 1 }]
+        },
+        "password": {
+          "displayName": "Password",
+          "type": "secret",
+          "default": "",
+          "constraints": [{ "type": "LENGTH", "minLength": 1 }]
+        },
+        "verify_tls": {
+          "displayName": "Verify TLS certificate",
+          "description": "Disable only if AppWorx uses a self-signed cert that the ActiveGate cannot validate.",
+          "type": "boolean",
+          "default": true
+        },
+        "request_timeout": {
+          "displayName": "HTTP timeout (seconds)",
+          "type": "integer",
+          "default": 30,
+          "constraints": [{ "type": "RANGE", "minimum": 5, "maximum": 300 }]
+        },
+        "history_page_size": {
+          "displayName": "History/backlog page size",
+          "description": "Number of records to fetch per call to /api/tasks/history and /api/tasks/backlog.",
+          "type": "integer",
+          "default": 200,
+          "constraints": [{ "type": "RANGE", "minimum": 1, "maximum": 1000 }]
+        },
+        "history_path": {
+          "displayName": "Task history path",
+          "description": "Override if your AppWorx version uses a different path. Default: /api/tasks/history",
+          "type": "text",
+          "default": "/api/tasks/history"
+        },
+        "backlog_path": {
+          "displayName": "Backlog path",
+          "description": "Override if your AppWorx version uses /api/backlog-tasks instead of /api/tasks/backlog.",
+          "type": "text",
+          "default": "/api/tasks/backlog"
+        },
+        "agent_path": {
+          "displayName": "Master agent summary path",
+          "description": "Override if your AppWorx version exposes the summary under /auth/api/summary/agents/master.",
+          "type": "text",
+          "default": "/api/summary/agents/master"
+        },
+        "history_finished_status": {
+          "displayName": "Finished status filter",
+          "description": "Value of taskStatus parameter that means successfully completed.",
+          "type": "text",
+          "default": "Finished"
+        },
+        "history_failed_status": {
+          "displayName": "Failed status filter",
+          "description": "Value of taskStatus parameter that means failed/inactive.",
+          "type": "text",
+          "default": "INACTIVE"
+        },
+        "collect_jobs": {
+          "displayName": "Collect /api/jobs",
+          "type": "boolean",
+          "default": true
+        },
+        "collect_process_flows": {
+          "displayName": "Collect /api/process-flows",
+          "type": "boolean",
+          "default": true
+        },
+        "collect_history": {
+          "displayName": "Collect /api/tasks/history",
+          "type": "boolean",
+          "default": true
+        },
+        "collect_backlog": {
+          "displayName": "Collect /api/tasks/backlog",
+          "type": "boolean",
+          "default": true
+        },
+        "collect_agent": {
+          "displayName": "Collect /auth/api/summary/agents/master",
+          "type": "boolean",
+          "default": true
+        },
+        "emit_task_bizevents": {
+          "displayName": "Emit one bizevent per task",
+          "description": "When enabled, emits a business event per finished/failed/backlog task (deduplicated by runId within the process lifetime).",
+          "type": "boolean",
+          "default": true
+        },
+        "emit_task_logs": {
+          "displayName": "Emit task records as logs",
+          "description": "When enabled, also forwards each task as a log line. Most users will prefer bizevents over logs.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "properties": {
+    "endpoint": {
+      "displayName": "AppWorx endpoint",
+      "type": { "$ref": "#/types/pythonRemote" }
+    }
+  }
+}
